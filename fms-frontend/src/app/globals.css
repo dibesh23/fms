@@ -1,0 +1,9 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  color: theme("colors.text-dark");
+  background: theme("colors.background");
+  font-family: Arial, Helvetica, sans-serif;
+}
