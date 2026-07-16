@@ -9,20 +9,11 @@ export interface AuthRequest extends Request {
   };
 }
 
-export function authGuard(
-  req: AuthRequest,
-  res: Response,
-  next: NextFunction,
-) {
+export function authGuard(req: AuthRequest, res: Response, next: NextFunction) {
   const authHeader = req.headers.authorization;
 
   if (!authHeader?.startsWith("Bearer ")) {
-    return errorResponse(
-      res,
-      401,
-      "UNAUTHORIZED",
-      "No access token provided",
-    );
+    return errorResponse(res, 401, "UNAUTHORIZED", "No access token provided");
   }
 
   const token = authHeader.slice(7);

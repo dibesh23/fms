@@ -1,25 +1,31 @@
-import { prisma } from "../config/database";
+import { PrismaClient } from "@prisma/client";
 
-interface WriteAuditLogParams {
-  userId?: string;
+const globalForPrisma = global as unknown as { prisma: PrismaClient };
+
+function getPrisma() {
+  return globalForPrisma.prisma ?? new PrismaClient();
+}
+
+interface AuditLogInput {
+  userId?: string | null;
   action: string;
   entityType?: string;
   entityId?: string;
-  oldValues?: unknown;
-  newValues?: unknown;
+  oldValues?: any;
+  newValues?: any;
   ipAddress?: string;
 }
 
-export async function writeAuditLog(params: WriteAuditLogParams) {
-  await prisma.auditLog.create({
+export async function writeAuditLog(input: AuditLogInput) {
+  await getPrisma().auditLog.create({
     data: {
-      userId: params.userId,
-      action: params.action,
-      entityType: params.entityType,
-      entityId: params.entityId,
-      oldValues: params.oldValues ?? undefined,
-      newValues: params.newValues ?? undefined,
-      ipAddress: params.ipAddress,
+      userId: input.userId ?? null,
+      action: input.action,
+      entityType: input.entityType,
+      entityId: input.entityId,
+      oldValues: input.oldValues,
+      newValues: input.newValues,
+      ipAddress: input.ipAddress,
     },
   });
 }
