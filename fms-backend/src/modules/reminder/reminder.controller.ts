@@ -1,0 +1,116 @@
+import { Response, NextFunction } from "express";
+import { AuthRequest } from "../../middleware/authGuard";
+import {
+  createReminderSchema,
+  updateReminderSchema,
+} from "./reminder.validation";
+import * as reminderService from "./reminder.service";
+import { successResponse, errorResponse } from "../../utils/response";
+
+export async function list(
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const { records, meta } = await reminderService.listReminders(
+      req.query as any,
+    );
+    return successResponse(res, records, 200, meta);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function getOne(
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const record = await reminderService.getReminderById(req.params.id);
+    return successResponse(res, record);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function create(
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const parsed = createReminderSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return errorResponse(
+        res,
+        400,
+        "VALIDATION_ERROR",
+        JSON.stringify(parsed.error.flatten()),
+      );
+    }
+    const record = await reminderService.createReminder(
+      parsed.data,
+      req.user!.userId,
+    );
+    return successResponse(res, record, 201);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function update(
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const parsed = updateReminderSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return errorResponse(
+        res,
+        400,
+        "VALIDATION_ERROR",
+        JSON.stringify(parsed.error.flatten()),
+      );
+    }
+    const record = await reminderService.updateReminder(
+      req.params.id,
+      parsed.data,
+      req.user!.userId,
+    );
+    return successResponse(res, record);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function remove(
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    await reminderService.deleteReminder(req.params.id, req.user!.userId);
+    return res.status(204).send();
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function complete(
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const record = await reminderService.completeReminder(
+      req.params.id,
+      req.user!.userId,
+    );
+    return successResponse(res, record);
+  } catch (err) {
+    next(err);
+  }
+}

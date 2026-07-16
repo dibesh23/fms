@@ -302,10 +302,6 @@ async function main() {
     await prisma.userRole.create({
       data: { userId: user.id, roleId: accountantRole!.id },
     });
-
-    console.log(
-      "✅ Accountant user seeded (email: accountant@digitalpathshala.com, password: ChangeMe123!)",
-    );
   } else {
     console.log("⏭️  Accountant user already exists, skipping");
   }
