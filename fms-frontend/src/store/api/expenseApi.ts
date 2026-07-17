@@ -7,6 +7,7 @@ export const expenseApi = createApi({
   reducerPath: "expenseApi",
   baseQuery: axiosBaseQuery(),
   tagTypes: ["Expense"],
+  refetchOnMountOrArgChange: true,
   endpoints: (builder) => ({
     listExpense: builder.query<
       ApiResponse<Expense[]>,

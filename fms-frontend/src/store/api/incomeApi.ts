@@ -7,6 +7,7 @@ export const incomeApi = createApi({
   reducerPath: "incomeApi",
   baseQuery: axiosBaseQuery(),
   tagTypes: ["Income"],
+  refetchOnMountOrArgChange: true,
   endpoints: (builder) => ({
     listIncome: builder.query<
       ApiResponse<Income[]>,

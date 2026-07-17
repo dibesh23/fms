@@ -1,4 +1,5 @@
 import { PrismaClient } from "@prisma/client";
+import bcrypt from "bcrypt";
 
 const prisma = new PrismaClient();
 
@@ -280,13 +281,12 @@ async function main() {
   // ==========================
   // INITIAL ACCOUNTANT USER
   // ==========================
-  const bcrypt = require("bcrypt");
   const existingUser = await prisma.user.findUnique({
-    where: { email: "accountant@digitalpathshala.com" },
+    where: { email: "accountant@gmail.com" },
   });
 
   if (!existingUser) {
-    const passwordHash = await bcrypt.hash("accountantpassword", 12);
+    const passwordHash = await bcrypt.hash("password", 12);
     const accountantRole = await prisma.role.findUnique({
       where: { name: "accountant" },
     });
@@ -294,7 +294,7 @@ async function main() {
     const user = await prisma.user.create({
       data: {
         fullName: "FMS Accountant",
-        email: "accountant@digitalpathshala.com",
+        email: "accountant@gmail.com",
         passwordHash,
       },
     });
@@ -302,6 +302,7 @@ async function main() {
     await prisma.userRole.create({
       data: { userId: user.id, roleId: accountantRole!.id },
     });
+    console.log("✅ Accountant user seeded");
   } else {
     console.log("⏭️  Accountant user already exists, skipping");
   }

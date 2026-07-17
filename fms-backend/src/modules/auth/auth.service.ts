@@ -56,11 +56,24 @@ export async function loginUser(
 export async function refreshAccessToken(refreshToken: string) {
   try {
     const payload = verifyRefreshToken(refreshToken);
-    const newAccessToken = signAccessToken({
-      userId: payload.userId,
-      email: payload.email,
+    const user = await prisma.user.findFirst({
+      where: { id: payload.userId, deletedAt: null },
     });
-    return { accessToken: newAccessToken };
+    if (!user) {
+      throw {
+        statusCode: 401,
+        code: "UNAUTHORIZED",
+        message: "User not found",
+      };
+    }
+    const newAccessToken = signAccessToken({
+      userId: user.id,
+      email: user.email,
+    });
+    return {
+      accessToken: newAccessToken,
+      user: { id: user.id, fullName: user.fullName, email: user.email },
+    };
   } catch (err) {
     throw {
       statusCode: 401,

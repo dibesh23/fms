@@ -32,13 +32,13 @@ export function AccountantNav() {
   };
 
   return (
-    <aside className="w-60 min-h-screen bg-white border-r border-gray-200 flex flex-col">
-      <div className="p-6 border-b border-gray-200">
+    <aside className="fixed top-0 left-0 h-screen w-60 bg-white border-r border-gray-200 flex flex-col z-30">
+      <div className="shrink-0 p-6 border-b border-gray-200">
         <h1 className="text-lg font-bold text-[#0F5132]">FMS</h1>
         <p className="text-xs text-gray-500">Digital Pathshala</p>
       </div>
 
-      <nav className="flex-1 p-4 space-y-1">
+      <nav className="flex-1 overflow-y-auto p-4 space-y-1">
         {navItems.map((item) => {
           const isActive = pathname === item.href;
           return (
@@ -57,8 +57,8 @@ export function AccountantNav() {
         })}
       </nav>
 
-      <div className="p-4 border-t border-gray-200">
-        <p className="text-xs text-gray-500 mb-2">Logged in as</p>
+      <div className="shrink-0 p-4 border-t border-gray-200">
+        <p className="text-xs text-gray-500 mb-1">Logged in as</p>
         <p className="text-sm font-medium text-gray-800 mb-3 truncate">
           {user?.fullName}
         </p>

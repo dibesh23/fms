@@ -60,6 +60,7 @@ export function IncomeExpenseChart() {
             <YAxis
               tick={{ fontSize: 11 }}
               tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`}
+              tickCount={6}
             />
             <Tooltip formatter={(value: number) => formatNPR(value)} />
             <Legend wrapperStyle={{ fontSize: 12 }} />

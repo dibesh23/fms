@@ -2,26 +2,32 @@ import { configureStore } from "@reduxjs/toolkit";
 import authReducer from "./slices/authSlice";
 import { authApi } from "./api/authApi";
 import { dashboardApi } from "./api/dashboardApi";
+import { categoryApi } from "./api/categoryApi";
 import { incomeApi } from "./api/incomeApi";
 import { expenseApi } from "./api/expenseApi";
-import { categoryApi } from "./api/categoryApi";
+import { noteApi } from "./api/notesApi";
+import { reminderApi } from "./api/reminderApi";
 
 export const store = configureStore({
   reducer: {
     auth: authReducer,
     [authApi.reducerPath]: authApi.reducer,
     [dashboardApi.reducerPath]: dashboardApi.reducer,
+    [categoryApi.reducerPath]: categoryApi.reducer,
     [incomeApi.reducerPath]: incomeApi.reducer,
     [expenseApi.reducerPath]: expenseApi.reducer,
-    [categoryApi.reducerPath]: categoryApi.reducer,
+    [noteApi.reducerPath]: noteApi.reducer,
+    [reminderApi.reducerPath]: reminderApi.reducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware().concat(
       authApi.middleware,
       dashboardApi.middleware,
+      categoryApi.middleware,
       incomeApi.middleware,
       expenseApi.middleware,
-      categoryApi.middleware,
+      noteApi.middleware,
+      reminderApi.middleware,
     ),
 });
 

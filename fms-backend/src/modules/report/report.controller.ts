@@ -145,6 +145,7 @@ export async function expenseReport(
         columns,
         "Expense Report",
         "expense-report",
+        { from, to },
       );
       if (result !== null) return result;
     }
@@ -186,6 +187,7 @@ export async function profitLossReport(
         columns,
         "Profit & Loss Report",
         "profit-loss-report",
+        { from, to },
       );
       if (result !== null) return result;
     }
@@ -225,6 +227,7 @@ export async function categoryIncomeReport(
         columns,
         "Category Income Report",
         "category-income-report",
+        { from, to },
       );
       if (result !== null) return result;
     }
@@ -264,6 +267,7 @@ export async function categoryExpenseReport(
         columns,
         "Category Expense Report",
         "category-expense-report",
+        { from, to },
       );
       if (result !== null) return result;
     }
@@ -303,6 +307,7 @@ export async function monthlySummaryReport(
         columns,
         "Monthly Summary Report",
         "monthly-summary-report",
+        { from, to },
       );
       if (result !== null) return result;
     }
@@ -342,6 +347,7 @@ export async function yearlySummaryReport(
         columns,
         `Yearly Summary Report ${targetYear}`,
         "yearly-summary-report",
+        { from: `${targetYear}-01-01`, to: `${targetYear}-12-31` },
       );
       if (result !== null) return result;
     }
