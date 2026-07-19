@@ -73,7 +73,13 @@ export async function getExpenseById(id: string) {
     where: { entityType: "expense", entityId: id, deletedAt: null },
   });
 
-  return { ...record, attachments };
+  return {
+    ...record,
+    attachments: attachments.map((a) => ({
+      ...a,
+      fileSize: a.fileSize.toString(),
+    })),
+  };
 }
 
 export async function createExpense(data: any, userId: string) {

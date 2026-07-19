@@ -74,7 +74,13 @@ export async function getIncomeById(id: string) {
     where: { entityType: "income", entityId: id, deletedAt: null },
   });
 
-  return { ...record, attachments };
+  return {
+    ...record,
+    attachments: attachments.map((a) => ({
+      ...a,
+      fileSize: a.fileSize.toString(),
+    })),
+  };
 }
 
 export async function createIncome(data: any, userId: string) {
