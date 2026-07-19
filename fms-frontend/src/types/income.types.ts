@@ -1,3 +1,5 @@
+import { Attachment } from "@/store/api/attachmentApi";
+
 export type PaymentMethod =
   | "Cash"
   | "Bank Transfer"
@@ -19,6 +21,7 @@ export interface Income {
   invoiceNumber?: string | null;
   description?: string | null;
   createdAt: string;
+  attachments?: Attachment[];
 }
 
 export interface IncomeFormValues {

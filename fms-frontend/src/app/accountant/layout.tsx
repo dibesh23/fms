@@ -2,6 +2,7 @@
 
 import { useRoleGuard } from "@/hooks/useRoleGuard";
 import { AccountantNav } from "@/components/layout/AccountantNav";
+import { ReminderNotification } from "@/components/common/ReminderNotification";
 
 export default function AccountantLayout({
   children,
@@ -10,7 +11,6 @@ export default function AccountantLayout({
 }) {
   const { isAuthenticated, isChecking } = useRoleGuard();
 
-  // Still checking session — show nothing to avoid layout flash
   if (isChecking) {
     return (
       <div className="min-h-screen flex items-center justify-center text-sm text-gray-400">
@@ -19,7 +19,6 @@ export default function AccountantLayout({
     );
   }
 
-  // Not authenticated — useRoleGuard is redirecting
   if (!isAuthenticated) {
     return null;
   }
@@ -27,6 +26,7 @@ export default function AccountantLayout({
   return (
     <div className="min-h-screen bg-gray-50">
       <AccountantNav />
+      <ReminderNotification />
       <main className="ml-60 min-h-screen p-8 text-gray-900">{children}</main>
     </div>
   );

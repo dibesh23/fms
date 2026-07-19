@@ -6,6 +6,7 @@ import {
   useUpdateIncomeMutation,
 } from "@/store/api/incomeApi";
 import { IncomeForm } from "@/components/forms/IncomeForm";
+import { AttachmentPanel } from "@/components/common/AttachmentPanel";
 import { IncomeFormValues } from "@/types/income.types";
 
 export default function EditIncomePage() {
@@ -25,7 +26,11 @@ export default function EditIncomePage() {
 
   if (isFetching) return <p className="text-sm text-gray-400">Loading...</p>;
   if (!data?.data)
-    return <p className="text-sm text-red-600">Income record not found.</p>;
+    return (
+      <p className="text-sm text-red-600">
+        Income record not found. It may have been deleted, or the ID is invalid.
+      </p>
+    );
 
   const record = data.data;
 
@@ -48,6 +53,11 @@ export default function EditIncomePage() {
         }}
         onSubmit={handleSubmit}
         isSubmitting={isSaving}
+      />
+      <AttachmentPanel
+        entityType="income"
+        entityId={id}
+        attachments={record.attachments ?? []}
       />
     </div>
   );

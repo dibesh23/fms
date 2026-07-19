@@ -6,6 +6,7 @@ import {
   useUpdateExpenseMutation,
 } from "@/store/api/expenseApi";
 import { ExpenseForm } from "@/components/forms/ExpenseForm";
+import { AttachmentPanel } from "@/components/common/AttachmentPanel";
 import { ExpenseFormValues } from "@/types/expense.types";
 
 export default function EditExpensePage() {
@@ -46,6 +47,11 @@ export default function EditExpensePage() {
         }}
         onSubmit={handleSubmit}
         isSubmitting={isSaving}
+      />
+      <AttachmentPanel
+        entityType="expense"
+        entityId={id}
+        attachments={record.attachments ?? []}
       />
     </div>
   );
