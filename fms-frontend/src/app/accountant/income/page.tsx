@@ -9,6 +9,7 @@ import {
 import { formatNPR } from "@/utils/formatCurrency";
 import { formatDate } from "@/utils/formatDate";
 import { Pagination } from "@/components/common/Pagination";
+import toast from "react-hot-toast";
 
 export default function IncomeListPage() {
   const [page, setPage] = useState(1);
@@ -17,7 +18,12 @@ export default function IncomeListPage() {
 
   const handleDelete = async (id: string) => {
     if (!confirm("Delete this income record?")) return;
-    await deleteIncome(id);
+    try {
+      await deleteIncome(id).unwrap();
+      toast.success("Income record deleted successfully!");
+    } catch {
+      toast.error("Failed to delete income record.");
+    }
   };
 
   return (

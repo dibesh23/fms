@@ -7,11 +7,11 @@ import {
   Attachment,
 } from "@/store/api/attachmentApi";
 import { axiosInstance } from "@/lib/axios";
+import toast from "react-hot-toast";
 
 interface Props {
   entityType: "income" | "expense" | "reminder";
   entityId: string;
-  /** Persisted attachments from the server — treated as the source of truth */
   attachments: Attachment[];
 }
 
@@ -63,8 +63,11 @@ export function AttachmentPanel({ entityType, entityId, attachments }: Props) {
       try {
         const result = await uploadAttachment(formData).unwrap();
         setUploaded((prev) => [...prev, result.data]);
+        toast.success(`"${file.name}" uploaded successfully!`);
       } catch {
-        alert(`Failed to upload "${file.name}". Check file size or type.`);
+        toast.error(
+          `Failed to upload "${file.name}". Check file size or type.`,
+        );
       }
     }
   };
@@ -80,8 +83,9 @@ export function AttachmentPanel({ entityType, entityId, attachments }: Props) {
     try {
       await deleteAttachment(id).unwrap();
       setDeletedIds((prev) => new Set(prev).add(id));
+      toast.success("Attachment deleted.");
     } catch {
-      alert("Failed to delete attachment.");
+      toast.error("Failed to delete attachment.");
     }
   };
 
@@ -99,7 +103,7 @@ export function AttachmentPanel({ entityType, entityId, attachments }: Props) {
       link.remove();
       window.URL.revokeObjectURL(url);
     } catch {
-      alert("Failed to download file.");
+      toast.error("Failed to download file.");
     }
   };
 

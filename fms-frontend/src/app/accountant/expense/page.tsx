@@ -9,6 +9,7 @@ import {
 import { formatNPR } from "@/utils/formatCurrency";
 import { formatDate } from "@/utils/formatDate";
 import { Pagination } from "@/components/common/Pagination";
+import toast from "react-hot-toast";
 
 export default function ExpenseListPage() {
   const [page, setPage] = useState(1);
@@ -17,7 +18,12 @@ export default function ExpenseListPage() {
 
   const handleDelete = async (id: string) => {
     if (!confirm("Delete this expense record?")) return;
-    await deleteExpense(id);
+    try {
+      await deleteExpense(id).unwrap();
+      toast.success("Expense record deleted successfully!");
+    } catch {
+      toast.error("Failed to delete expense record.");
+    }
   };
 
   return (

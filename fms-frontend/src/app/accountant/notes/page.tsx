@@ -10,6 +10,7 @@ import {
 } from "@/store/api/notesApi";
 import { NoteForm } from "@/components/forms/NoteForm";
 import { NoteFormValues } from "@/types/notes.types";
+import toast from "react-hot-toast";
 
 const colorMap: Record<string, string> = {
   yellow: "bg-yellow-50 border-yellow-200",
@@ -33,8 +34,37 @@ export default function NotesPage() {
     try {
       await createNote(formData).unwrap();
       setShowForm(false);
+      toast.success("Note created successfully!");
     } catch (err) {
-      alert("Failed to save note. Please try again.");
+      toast.error("Failed to save note. Please try again.");
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!confirm("Delete this note?")) return;
+    try {
+      await deleteNote(id).unwrap();
+      toast.success("Note deleted.");
+    } catch {
+      toast.error("Failed to delete note.");
+    }
+  };
+
+  const handleTogglePin = async (id: string, isPinned: boolean) => {
+    try {
+      await togglePin({ id, isPinned }).unwrap();
+      toast.success(isPinned ? "Note pinned." : "Note unpinned.");
+    } catch {
+      toast.error("Failed to update note.");
+    }
+  };
+
+  const handleToggleArchive = async (id: string, isArchived: boolean) => {
+    try {
+      await toggleArchive({ id, isArchived }).unwrap();
+      toast.success(isArchived ? "Note archived." : "Note unarchived.");
+    } catch {
+      toast.error("Failed to update note.");
     }
   };
 
@@ -97,25 +127,19 @@ export default function NotesPage() {
               </p>
               <div className="flex gap-3 text-xs">
                 <button
-                  onClick={() =>
-                    togglePin({ id: note.id, isPinned: !note.isPinned })
-                  }
+                  onClick={() => handleTogglePin(note.id, !note.isPinned)}
                   className="text-gray-500 hover:text-[#0F5132]"
                 >
                   {note.isPinned ? "Unpin" : "Pin"}
                 </button>
                 <button
-                  onClick={() =>
-                    toggleArchive({ id: note.id, isArchived: !note.isArchived })
-                  }
+                  onClick={() => handleToggleArchive(note.id, !note.isArchived)}
                   className="text-gray-500 hover:text-[#0F5132]"
                 >
                   {note.isArchived ? "Unarchive" : "Archive"}
                 </button>
                 <button
-                  onClick={() =>
-                    confirm("Delete this note?") && deleteNote(note.id)
-                  }
+                  onClick={() => handleDelete(note.id)}
                   className="text-red-600 hover:underline"
                 >
                   Delete

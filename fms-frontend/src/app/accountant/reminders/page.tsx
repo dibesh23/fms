@@ -1,15 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   useListRemindersQuery,
   useCreateReminderMutation,
   useDeleteReminderMutation,
   useCompleteReminderMutation,
 } from "@/store/api/reminderApi";
+import { useUploadAttachmentMutation } from "@/store/api/attachmentApi";
 import { ReminderForm } from "@/components/forms/ReminderForm";
 import { ReminderFormValues } from "@/types/reminder.types";
 import { formatDate } from "@/utils/formatDate";
+import toast from "react-hot-toast";
 
 const priorityColors: Record<string, string> = {
   HIGH: "bg-red-100 text-red-700",
@@ -20,18 +22,74 @@ const priorityColors: Record<string, string> = {
 export default function RemindersPage() {
   const [showForm, setShowForm] = useState(false);
   const [statusFilter, setStatusFilter] = useState("PENDING");
-  const { data, isLoading } = useListRemindersQuery({ status: statusFilter });
+  const { data, isLoading, refetch } = useListRemindersQuery({
+    status: statusFilter,
+  });
   const [createReminder, { isLoading: isCreating }] =
     useCreateReminderMutation();
+  const [uploadAttachment] = useUploadAttachmentMutation();
   const [deleteReminder] = useDeleteReminderMutation();
   const [completeReminder] = useCompleteReminderMutation();
+  const pendingFiles = useRef<File[]>([]);
 
   const handleCreate = async (formData: ReminderFormValues) => {
+    let createdId: string;
     try {
-      await createReminder(formData).unwrap();
-      setShowForm(false);
-    } catch (err) {
-      alert("Failed to save reminder. Please try again.");
+      const result = await createReminder(formData).unwrap();
+      createdId = result.data.id;
+    } catch {
+      toast.error("Failed to save reminder. Please try again.");
+      return;
+    }
+
+    const files = pendingFiles.current;
+    if (files.length > 0) {
+      const uploads = files.map((file) => {
+        const fd = new FormData();
+        fd.append("file", file);
+        fd.append("entityType", "reminder");
+        fd.append("entityId", createdId);
+        return uploadAttachment(fd).unwrap();
+      });
+
+      const results = await Promise.allSettled(uploads);
+      const failed = results.filter((r) => r.status === "rejected").length;
+
+      if (failed === 0) {
+        toast.success(
+          `Reminder created with ${files.length} attachment${files.length > 1 ? "s" : ""}!`,
+        );
+      } else {
+        toast.success("Reminder created!");
+        toast.error(
+          `${failed} attachment${failed > 1 ? "s" : ""} failed to upload.`,
+        );
+      }
+    } else {
+      toast.success("Reminder created successfully!");
+    }
+
+    pendingFiles.current = [];
+    setShowForm(false);
+    refetch();
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!confirm("Delete this reminder?")) return;
+    try {
+      await deleteReminder(id).unwrap();
+      toast.success("Reminder deleted!");
+    } catch {
+      toast.error("Failed to delete reminder.");
+    }
+  };
+
+  const handleComplete = async (id: string) => {
+    try {
+      await completeReminder(id).unwrap();
+      toast.success("Reminder marked as complete!");
+    } catch {
+      toast.error("Failed to update reminder.");
     }
   };
 
@@ -66,8 +124,14 @@ export default function RemindersPage() {
         <div className="bg-white rounded-lg border border-gray-200 p-5 mb-6 max-w-xl">
           <ReminderForm
             onSubmit={handleCreate}
-            onCancel={() => setShowForm(false)}
+            onCancel={() => {
+              setShowForm(false);
+              pendingFiles.current = [];
+            }}
             isSubmitting={isCreating}
+            onFilesSelected={(files) => {
+              pendingFiles.current = files;
+            }}
           />
         </div>
       )}
@@ -98,16 +162,14 @@ export default function RemindersPage() {
                   </span>
                   {r.status === "PENDING" && (
                     <button
-                      onClick={() => completeReminder(r.id)}
+                      onClick={() => handleComplete(r.id)}
                       className="text-xs text-[#0F5132] hover:underline"
                     >
                       Mark Complete
                     </button>
                   )}
                   <button
-                    onClick={() =>
-                      confirm("Delete this reminder?") && deleteReminder(r.id)
-                    }
+                    onClick={() => handleDelete(r.id)}
                     className="text-xs text-red-600 hover:underline"
                   >
                     Delete

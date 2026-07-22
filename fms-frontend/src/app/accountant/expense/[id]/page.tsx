@@ -8,6 +8,7 @@ import {
 import { ExpenseForm } from "@/components/forms/ExpenseForm";
 import { AttachmentPanel } from "@/components/common/AttachmentPanel";
 import { ExpenseFormValues } from "@/types/expense.types";
+import toast from "react-hot-toast";
 
 export default function EditExpensePage() {
   const { id } = useParams<{ id: string }>();
@@ -18,9 +19,10 @@ export default function EditExpensePage() {
   const handleSubmit = async (formData: ExpenseFormValues) => {
     try {
       await updateExpense({ id, data: formData }).unwrap();
+      toast.success("Expense record updated successfully!");
       router.push("/accountant/expense");
     } catch (err) {
-      alert("Failed to update expense record.");
+      toast.error("Failed to update expense record. Please try again.");
     }
   };
 

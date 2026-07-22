@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useGetIncomeCategoriesQuery } from "@/store/api/categoryApi";
 import { IncomeFormValues } from "@/types/income.types";
+import { FilePickerField } from "@/components/common/FilePickerField";
 
 const schema = z.object({
   transactionDate: z.string().min(1, "Date is required"),
@@ -29,9 +30,16 @@ interface Props {
   defaultValues?: Partial<IncomeFormValues>;
   onSubmit: (data: IncomeFormValues) => void;
   isSubmitting: boolean;
+  /** Present only on create pages — omit on edit pages */
+  onFilesSelected?: (files: File[]) => void;
 }
 
-export function IncomeForm({ defaultValues, onSubmit, isSubmitting }: Props) {
+export function IncomeForm({
+  defaultValues,
+  onSubmit,
+  isSubmitting,
+  onFilesSelected,
+}: Props) {
   const { data: categoriesData } = useGetIncomeCategoriesQuery();
   const {
     register,
@@ -162,6 +170,13 @@ export function IncomeForm({ defaultValues, onSubmit, isSubmitting }: Props) {
           className={inputClass}
         />
       </div>
+
+      {onFilesSelected && (
+        <div>
+          <label className={labelClass}>Attachments</label>
+          <FilePickerField onChange={onFilesSelected} />
+        </div>
+      )}
 
       <button
         type="submit"

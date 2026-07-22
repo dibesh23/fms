@@ -8,6 +8,7 @@ import {
 import { IncomeForm } from "@/components/forms/IncomeForm";
 import { AttachmentPanel } from "@/components/common/AttachmentPanel";
 import { IncomeFormValues } from "@/types/income.types";
+import toast from "react-hot-toast";
 
 export default function EditIncomePage() {
   const { id } = useParams<{ id: string }>();
@@ -18,9 +19,10 @@ export default function EditIncomePage() {
   const handleSubmit = async (formData: IncomeFormValues) => {
     try {
       await updateIncome({ id, data: formData }).unwrap();
+      toast.success("Income record updated successfully!");
       router.push("/accountant/income");
     } catch (err) {
-      alert("Failed to update income record.");
+      toast.error("Failed to update income record. Please try again.");
     }
   };
 

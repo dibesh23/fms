@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useGetExpenseCategoriesQuery } from "@/store/api/categoryApi";
 import { ExpenseFormValues } from "@/types/expense.types";
+import { FilePickerField } from "@/components/common/FilePickerField";
 
 const schema = z.object({
   expenseDate: z.string().min(1, "Date is required"),
@@ -27,9 +28,16 @@ interface Props {
   defaultValues?: Partial<ExpenseFormValues>;
   onSubmit: (data: ExpenseFormValues) => void;
   isSubmitting: boolean;
+  /** Present only on create pages — omit on edit pages */
+  onFilesSelected?: (files: File[]) => void;
 }
 
-export function ExpenseForm({ defaultValues, onSubmit, isSubmitting }: Props) {
+export function ExpenseForm({
+  defaultValues,
+  onSubmit,
+  isSubmitting,
+  onFilesSelected,
+}: Props) {
   const { data: categoriesData } = useGetExpenseCategoriesQuery();
   const {
     register,
@@ -136,6 +144,13 @@ export function ExpenseForm({ defaultValues, onSubmit, isSubmitting }: Props) {
           className={inputClass}
         />
       </div>
+
+      {onFilesSelected && (
+        <div>
+          <label className={labelClass}>Attachments</label>
+          <FilePickerField onChange={onFilesSelected} />
+        </div>
+      )}
 
       <button
         type="submit"

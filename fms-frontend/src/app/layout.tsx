@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { ReduxProvider } from "@/components/common/ReduxProvider";
 import { AuthInitializer } from "@/components/common/AuthInitializer";
+import { Toaster } from "react-hot-toast";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -31,7 +32,28 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <ReduxProvider>
-          <AuthInitializer>{children}</AuthInitializer>
+          <AuthInitializer>
+            <Toaster
+              position="top-right"
+              toastOptions={{
+                success: {
+                  duration: 3000,
+                  style: {
+                    background: "#10b981",
+                    color: "#fff",
+                  },
+                },
+                error: {
+                  duration: 4000,
+                  style: {
+                    background: "#ef4444",
+                    color: "#fff",
+                  },
+                },
+              }}
+            />
+            {children}
+          </AuthInitializer>
         </ReduxProvider>
       </body>
     </html>

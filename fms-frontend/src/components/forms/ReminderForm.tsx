@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { ReminderFormValues } from "@/types/reminder.types";
+import { FilePickerField } from "@/components/common/FilePickerField";
 
 const schema = z.object({
   title: z.string().min(1, "Title is required").max(255),
@@ -17,9 +18,16 @@ interface Props {
   onSubmit: (data: ReminderFormValues) => void;
   onCancel: () => void;
   isSubmitting: boolean;
+  /** Present only on create — omit to hide file picker */
+  onFilesSelected?: (files: File[]) => void;
 }
 
-export function ReminderForm({ onSubmit, onCancel, isSubmitting }: Props) {
+export function ReminderForm({
+  onSubmit,
+  onCancel,
+  isSubmitting,
+  onFilesSelected,
+}: Props) {
   const {
     register,
     handleSubmit,
@@ -46,6 +54,7 @@ export function ReminderForm({ onSubmit, onCancel, isSubmitting }: Props) {
           <p className="text-xs text-red-600 mt-1">{errors.title.message}</p>
         )}
       </div>
+
       <div className="grid grid-cols-2 gap-4">
         <div>
           <label className={labelClass}>Reminder Date *</label>
@@ -69,6 +78,7 @@ export function ReminderForm({ onSubmit, onCancel, isSubmitting }: Props) {
           </select>
         </div>
       </div>
+
       <div>
         <label className={labelClass}>Repeat</label>
         <select {...register("repeat")} className={inputClass}>
@@ -79,6 +89,7 @@ export function ReminderForm({ onSubmit, onCancel, isSubmitting }: Props) {
           <option value="YEARLY">Yearly</option>
         </select>
       </div>
+
       <div>
         <label className={labelClass}>Description</label>
         <textarea
@@ -87,6 +98,14 @@ export function ReminderForm({ onSubmit, onCancel, isSubmitting }: Props) {
           className={inputClass}
         />
       </div>
+
+      {onFilesSelected && (
+        <div>
+          <label className={labelClass}>Attachments</label>
+          <FilePickerField onChange={onFilesSelected} />
+        </div>
+      )}
+
       <div className="flex gap-2">
         <button
           type="submit"
