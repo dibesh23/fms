@@ -15,6 +15,7 @@ import attachmentRoutes from "./modules/attachment/attachment.routes";
 import categoryRoutes from "./modules/category/category.routes";
 import reportRoutes from "./modules/report/report.routes";
 import { apiLimiter } from "./middleware/rateLimiter";
+import userRoutes from "./modules/user/user.routes";
 
 const app = express();
 
@@ -40,6 +41,7 @@ app.use("/uploads", express.static("uploads"));
 app.use("/api/v1/dashboard", dashboardRoutes);
 app.use("/api/v1/categories", categoryRoutes);
 app.use("/api/v1/reports", reportRoutes);
+app.use("/api/v1/users", userRoutes);
 app.use(errorHandler);
 
 export default app;
