@@ -24,7 +24,9 @@ export function AuthInitializer({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const restoreSession = async () => {
       try {
-        const res = await axiosInstance.post("/auth/refresh");
+        const res = await axiosInstance.post("/auth/refresh", null, {
+          timeout: 5000, // fail fast if backend is unreachable
+        });
         const { accessToken, user } = res.data.data;
         setAccessToken(accessToken);
         dispatch(setCredentials({ user, accessToken }));

@@ -8,6 +8,7 @@ import { expenseApi } from "./api/expenseApi";
 import { noteApi } from "./api/notesApi";
 import { reminderApi } from "./api/reminderApi";
 import { attachmentApi } from "./api/attachmentApi";
+import { userApi } from "./api/userApi";
 
 export const store = configureStore({
   reducer: {
@@ -20,6 +21,7 @@ export const store = configureStore({
     [noteApi.reducerPath]: noteApi.reducer,
     [reminderApi.reducerPath]: reminderApi.reducer,
     [attachmentApi.reducerPath]: attachmentApi.reducer,
+    [userApi.reducerPath]: userApi.reducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware().concat(
@@ -31,6 +33,7 @@ export const store = configureStore({
       noteApi.middleware,
       reminderApi.middleware,
       attachmentApi.middleware,
+      userApi.middleware,
     ),
 });
 

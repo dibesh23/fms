@@ -2,29 +2,21 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useListRemindersQuery } from "@/store/api/reminderApi";
+import { useGetUpcomingRemindersQuery } from "@/store/api/dashboardApi";
 import { formatDate } from "@/utils/formatDate";
 
 const priorityDot: Record<string, string> = {
-  HIGH: "bg-red-500",
-  MEDIUM: "bg-orange-400",
-  LOW: "bg-gray-400",
+  HIGH: "bg-[#0F5132]",
+  MEDIUM: "bg-green-400",
+  LOW: "bg-green-200",
 };
 
 export function ReminderNotification() {
   const [dismissed, setDismissed] = useState(false);
 
-  // Only fetch pending reminders that are due today or overdue
-  const { data } = useListRemindersQuery({ status: "PENDING" });
-
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
-  const dueReminders = (data?.data ?? []).filter((r) => {
-    const d = new Date(r.reminderDate);
-    d.setHours(0, 0, 0, 0);
-    return d <= today;
-  });
+  // Dashboard endpoint returns only reminders due within the next 7 days
+  const { data } = useGetUpcomingRemindersQuery();
+  const dueReminders = data?.data ?? [];
 
   if (dismissed || dueReminders.length === 0) return null;
 
@@ -32,30 +24,30 @@ export function ReminderNotification() {
     <div
       role="alert"
       aria-live="polite"
-      className="fixed top-4 right-4 z-50 w-80 rounded-xl border border-red-200 bg-red-50 shadow-lg overflow-hidden"
+      className="fixed top-4 right-4 z-50 w-80 rounded-xl border border-green-200 bg-green-50 shadow-lg overflow-hidden"
     >
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 bg-red-100 border-b border-red-200">
+      <div className="flex items-center justify-between px-4 py-3 bg-green-100 border-b border-green-200">
         <div className="flex items-center gap-2">
-          <span className="text-red-500 text-base" aria-hidden="true">
+          <span className="text-green-700 text-base" aria-hidden="true">
             🔔
           </span>
-          <span className="text-sm font-semibold text-red-800">
+          <span className="text-sm font-semibold text-green-900">
             {dueReminders.length} Reminder
-            {dueReminders.length > 1 ? "s" : ""} Due
+            {dueReminders.length > 1 ? "s" : ""} due this week
           </span>
         </div>
         <button
           onClick={() => setDismissed(true)}
           aria-label="Dismiss reminders"
-          className="text-red-400 hover:text-red-600 text-lg leading-none"
+          className="text-green-500 hover:text-green-800 text-lg leading-none"
         >
           ×
         </button>
       </div>
 
       {/* Reminder list — max 3 shown */}
-      <ul className="divide-y divide-red-100 max-h-48 overflow-y-auto">
+      <ul className="divide-y divide-green-100 max-h-48 overflow-y-auto">
         {dueReminders.slice(0, 3).map((r) => (
           <li key={r.id} className="flex items-start gap-3 px-4 py-3">
             <span
@@ -63,10 +55,10 @@ export function ReminderNotification() {
               aria-label={`${r.priority.toLowerCase()} priority`}
             />
             <div className="min-w-0">
-              <p className="text-sm font-medium text-red-900 truncate">
+              <p className="text-sm font-medium text-green-900 truncate">
                 {r.title}
               </p>
-              <p className="text-xs text-red-500 mt-0.5">
+              <p className="text-xs text-green-600 mt-0.5">
                 {formatDate(r.reminderDate)}
               </p>
             </div>
@@ -74,7 +66,7 @@ export function ReminderNotification() {
         ))}
         {dueReminders.length > 3 && (
           <li className="px-4 py-2">
-            <p className="text-xs text-red-500">
+            <p className="text-xs text-green-600">
               +{dueReminders.length - 3} more…
             </p>
           </li>
@@ -82,11 +74,11 @@ export function ReminderNotification() {
       </ul>
 
       {/* Footer */}
-      <div className="px-4 py-3 bg-red-100 border-t border-red-200">
+      <div className="px-4 py-3 bg-green-100 border-t border-green-200">
         <Link
           href="/accountant/reminders"
           onClick={() => setDismissed(true)}
-          className="block w-full text-center text-sm font-medium text-red-700 hover:text-red-900 hover:underline"
+          className="block w-full text-center text-sm font-medium text-[#0F5132] hover:text-green-900 hover:underline"
         >
           View all reminders →
         </Link>

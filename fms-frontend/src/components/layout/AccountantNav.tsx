@@ -57,11 +57,14 @@ export function AccountantNav() {
         })}
       </nav>
 
-      <div className="shrink-0 p-4 border-t border-gray-200">
-        <p className="text-xs text-gray-500 mb-1">Logged in as</p>
-        <p className="text-sm font-medium text-gray-800 mb-3 truncate">
+      <div className="p-4 border-t border-gray-200">
+        <p className="text-xs text-gray-500 mb-2">Logged in as</p>
+        <Link
+          href="/accountant/profile"
+          className="text-sm font-medium text-gray-800 mb-3 truncate block hover:text-[#0F5132]"
+        >
           {user?.fullName}
-        </p>
+        </Link>
         <button
           onClick={handleLogout}
           className="w-full text-sm text-red-600 hover:bg-red-50 rounded-md py-2"
